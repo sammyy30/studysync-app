@@ -1,5 +1,0 @@
-f = open("C:\\Users\\Sammy\\OneDrive\\Desktop\\CODE\\demo.txt",'r')
-data = f.read()
-print(data)
-print(type(data))
-f.close()
