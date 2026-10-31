@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudySync | Log In</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <main class="main-content">
+    <header>
+      <h1>Log in</h1>
+      <p>Welcome back. Log in to see your study plan.</p>
+    </header>
+
+    <form id="login-form" novalidate>
+      <p>
+        <label for="email">Email</label><br>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+      </p>
+      <p>
+        <label for="password">Password</label><br>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </p>
+      <button type="submit">Log in</button>
+    </form>
+
+    <p id="form-message" role="status"></p>
+    <p>New here? <a href="signup.html">Create an account</a></p>
+  </main>
+
+  <script type="module" src="js/login.js"></script>
+</body>
+</html>
