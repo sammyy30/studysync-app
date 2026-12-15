@@ -5,13 +5,470 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#4f46e5">
   <title>StudySync</title>
-  <link rel="stylesheet" href="css/style.css">
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --bg: #f3f4f6;
+      --surface: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* ---------- Startup splash ----------
+       Fades out by itself after 2 seconds, even if the JavaScript fails. */
+    .splash {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      animation: splash-fade 0.6s ease 2s forwards;
+    }
+
+    @keyframes splash-fade {
+      to { opacity: 0; visibility: hidden; }
+    }
+
+    .splash-logo {
+      width: 120px;
+      height: 120px;
+      animation: logo-in 0.8s ease-out backwards;
+      transition: transform 0.6s ease;
+    }
+
+    .splash-logo.shrink {
+      transform: translate(calc(34px - 50vw), calc(34px - 50vh)) scale(0.3);
+    }
+
+    @keyframes logo-in {
+      from { opacity: 0; transform: scale(0.5); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ---------- Header and side menu ---------- */
+    .app-header {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 1rem;
+      padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+    }
+
+    .app-header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+    }
+
+    .menu-toggle {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .menu-toggle span {
+      display: block;
+      width: 24px;
+      height: 3px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 2px;
+    }
+
+    .menu-toggle:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    .side-menu {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 260px;
+      max-width: 80vw;
+      background: var(--surface);
+      padding: calc(1rem + env(safe-area-inset-top, 0px)) 1rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      box-shadow: 4px 0 16px rgba(0, 0, 0, 0.15);
+      transform: translateX(-100%);
+      transition: transform 0.3s ease;
+      z-index: 50;
+    }
+
+    .side-menu.open {
+      transform: translateX(0);
+    }
+
+    .menu-title {
+      margin: 0 0 0.75rem;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+
+    .side-menu .nav-btn {
+      display: block;
+      width: 100%;
+      text-align: left;
+      font-size: 1rem;
+      color: var(--text);
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .side-menu .nav-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .side-menu .nav-btn:focus-visible {
+      outline: 2px solid var(--primary);
+    }
+
+    .menu-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      z-index: 40;
+    }
+
+    .menu-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ---------- Screens ---------- */
+    .app-main {
+      padding: 1rem;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .view h2 {
+      margin: 0 0 0.5rem;
+    }
+
+    .view > p {
+      color: var(--muted);
+    }
+
+    /* ---------- Forms ---------- */
+    .card-form {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .card-form h3 {
+      margin: 0 0 0.25rem;
+    }
+
+    .card-form label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin: 0.6rem 0 0.25rem;
+    }
+
+    .card-form input,
+    .card-form select,
+    .card-form textarea,
+    .toolbar input,
+    .toolbar select {
+      width: 100%;
+      padding: 0.6rem;
+      font-size: 1rem;
+      font-family: inherit;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+    }
+
+    .card-form textarea {
+      resize: vertical;
+    }
+
+    .card-form button[type="submit"],
+    .save-btn {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .save-btn {
+      margin-top: 0.75rem;
+    }
+
+    .message {
+      min-height: 1.2em;
+      color: #15803d;
+      margin: 0.5rem 0 0;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .toolbar input {
+      flex: 2;
+    }
+
+    .toolbar select {
+      flex: 1;
+    }
+
+    .back-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 0.25rem 0;
+      margin-bottom: 0.5rem;
+      cursor: pointer;
+    }
+
+    /* ---------- Lists and buttons ---------- */
+    .item-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .item-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-body strong {
+      word-break: break-word;
+    }
+
+    .item-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin: 0.2rem 0 0;
+    }
+
+    .item.done strong {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .item.overdue {
+      border-left: 4px solid #dc2626;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 1rem;
+      list-style: none;
+    }
+
+    .small-btn {
+      padding: 0.35rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #ffffff;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .small-btn.danger {
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+
+    .small-btn.full {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 0.7rem;
+      font-size: 0.95rem;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .note-text {
+      white-space: pre-wrap;
+      font-size: 0.9rem;
+      margin-top: 0.35rem;
+    }
+
+    .day-heading {
+      margin: 1.2rem 0 0.4rem;
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    /* ---------- Home: subject cards ---------- */
+    .subject-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.75rem;
+      margin-top: 0.75rem;
+    }
+
+    .subject-card {
+      text-align: left;
+      font: inherit;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 6px solid var(--primary);
+      border-radius: 12px;
+      padding: 1rem;
+      cursor: pointer;
+    }
+
+    .subject-card strong {
+      display: block;
+      font-size: 1.05rem;
+      margin-bottom: 0.3rem;
+    }
+
+    /* ---------- Progress ---------- */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.6rem 0.25rem;
+      text-align: center;
+    }
+
+    .stat span {
+      display: block;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .stat small {
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .bar {
+      height: 10px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0.6rem 0 0.4rem;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0;
+      background: var(--primary);
+      transition: width 0.3s ease;
+    }
+
+    .item .bar {
+      margin: 0.3rem 0 0;
+    }
+
+    /* ---------- Larger screens ---------- */
+    @media (min-width: 560px) {
+      .subject-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .app-main {
+        max-width: 720px;
+        margin: 0 auto;
+      }
+
+      .side-menu {
+        width: 280px;
+      }
+    }
+  </style>
 </head>
 <body>
 
-  <!-- Startup animation: the logo shrinks into the app icon, then the screen fades out -->
+  <!-- Startup splash -->
   <div id="splash" class="splash">
     <img id="splash-logo" class="splash-logo" src="icon.svg" alt="StudySync logo">
   </div>
@@ -25,10 +482,8 @@
     <h1>StudySync</h1>
   </header>
 
-  <!-- Dark background behind the open menu. Tapping it closes the menu. -->
   <div id="menu-backdrop" class="menu-backdrop"></div>
 
-  <!-- Side menu that slides in when the three lines are tapped -->
   <nav id="side-menu" class="side-menu" aria-label="Main menu">
     <h2 class="menu-title">Menu</h2>
     <button class="nav-btn active" data-view="view-home">Home</button>
@@ -40,13 +495,17 @@
   </nav>
 
   <main class="app-main">
-    <section id="view-home" class="view active">
-  <h2>Home</h2>
-  <p id="home-summary" class="meta"></p>
-  <p id="home-empty" class="empty" hidden>No subjects yet. Open the menu, go to Subjects, and add one.</p>
-  <div id="home-subjects" class="subject-grid"></div>
-</section>
 
+    <!-- HOME -->
+    <section id="view-home" class="view active">
+      <h2>Home</h2>
+      <p id="home-summary" class="meta"></p>
+      <div id="home-extras"></div>
+      <p id="home-empty" class="empty" hidden>No subjects yet. Open the menu, go to Subjects, and add one.</p>
+      <div id="home-subjects" class="subject-grid"></div>
+    </section>
+
+    <!-- TASKS -->
     <section id="view-tasks" class="view">
       <h2>Tasks</h2>
       <form id="task-form" class="card-form">
@@ -85,6 +544,7 @@
       <ul id="task-list" class="item-list"></ul>
     </section>
 
+    <!-- SUBJECTS -->
     <section id="view-subjects" class="view">
       <h2>Subjects</h2>
       <form id="subject-form" class="card-form">
@@ -99,36 +559,8 @@
       <ul id="subject-list" class="item-list"></ul>
     </section>
 
-    <section id="view-exams" class="view">
-      <h2>Exams</h2>
-      <p>Your exams. Coming in a later step.</p>
-    </section>
-
-    <section id="view-timetable" class="view">
-      <h2>Timetable</h2>
-      <p>Your weekly plan. Coming in a later step.</p>
-    </section>
-
-    <section id="view-progress" class="view">
-      <h2>Progress</h2>
-
-      <div class="stats">
-        <div class="stat"><span id="stat-total">0</span><small>Total</small></div>
-        <div class="stat"><span id="stat-completed">0</span><small>Completed</small></div>
-        <div class="stat"><span id="stat-pending">0</span><small>Pending</small></div>
-        <div class="stat"><span id="stat-overdue">0</span><small>Overdue</small></div>
-      </div>
-
-      <div class="card-form">
-        <h3>Overall progress</h3>
-        <div class="bar"><div id="overall-fill" class="bar-fill"></div></div>
-        <p id="overall-text" class="meta">Not started</p>
-      </div>
-
-      <h3>By subject</h3>
-      <ul id="progress-subjects" class="item-list"></ul>
-    </section>
-        <section id="view-subject" class="view">
+    <!-- SUBJECT DETAIL: syllabus and notes -->
+    <section id="view-subject" class="view">
       <button id="back-home" class="back-btn" type="button">← Back to Home</button>
       <h2 id="detail-title">Subject</h2>
 
@@ -155,13 +587,961 @@
 
       <button id="detail-delete" class="small-btn danger full" type="button">Delete this subject</button>
     </section>
+
+    <!-- EXAMS -->
+    <section id="view-exams" class="view">
+      <h2>Exams</h2>
+      <form id="exam-form" class="card-form">
+        <label for="exam-title">Exam name</label>
+        <input id="exam-title" type="text" maxlength="200" placeholder="e.g. Mid-term maths">
+
+        <label for="exam-subject">Subject</label>
+        <select id="exam-subject">
+          <option value="">No subject</option>
+        </select>
+
+        <label for="exam-date">Exam date</label>
+        <input id="exam-date" type="date">
+
+        <label for="exam-time">Time</label>
+        <input id="exam-time" type="time">
+
+        <label for="exam-venue">Venue</label>
+        <input id="exam-venue" type="text" maxlength="200">
+
+        <button type="submit">Add exam</button>
+        <p id="exam-message" class="message" role="status"></p>
+      </form>
+
+      <ul id="exam-list" class="item-list"></ul>
+    </section>
+
+    <!-- TIMETABLE -->
+    <section id="view-timetable" class="view">
+      <h2>Timetable</h2>
+      <form id="timetable-form" class="card-form">
+        <label for="tt-subject">Subject</label>
+        <select id="tt-subject">
+          <option value="">Choose a subject</option>
+        </select>
+
+        <label for="tt-day">Day</label>
+        <select id="tt-day">
+          <option value="1">Monday</option>
+          <option value="2">Tuesday</option>
+          <option value="3">Wednesday</option>
+          <option value="4">Thursday</option>
+          <option value="5">Friday</option>
+          <option value="6">Saturday</option>
+          <option value="7">Sunday</option>
+        </select>
+
+        <label for="tt-start">Start time</label>
+        <input id="tt-start" type="time">
+
+        <label for="tt-end">End time</label>
+        <input id="tt-end" type="time">
+
+        <button type="submit">Add study slot</button>
+        <p id="tt-message" class="message" role="status"></p>
+      </form>
+
+      <div id="tt-list"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section id="view-progress" class="view">
+      <h2>Progress</h2>
+
+      <div class="stats">
+        <div class="stat"><span id="stat-total">0</span><small>Total</small></div>
+        <div class="stat"><span id="stat-completed">0</span><small>Completed</small></div>
+        <div class="stat"><span id="stat-pending">0</span><small>Pending</small></div>
+        <div class="stat"><span id="stat-overdue">0</span><small>Overdue</small></div>
+      </div>
+
+      <div class="card-form">
+        <h3>Overall progress</h3>
+        <div class="bar"><div id="overall-fill" class="bar-fill"></div></div>
+        <p id="overall-text" class="meta">Not started</p>
+      </div>
+
+      <h3>By subject</h3>
+      <ul id="progress-subjects" class="item-list"></ul>
+    </section>
+
   </main>
 
-  <script src="js/app.js"></script>
   <script>
-    // Registers the service worker so the app can work offline and be installed.
+    // ============ Startup animation ============
+    // These run first, so the splash always finishes.
+    const splash = document.getElementById("splash");
+    const splashLogo = document.getElementById("splash-logo");
+    setTimeout(() => { if (splashLogo) splashLogo.classList.add("shrink"); }, 1400);
+    setTimeout(() => { if (splash) splash.remove(); }, 2700);
+
+    // ============ Saving and loading ============
+    const STORAGE_KEY = "studysync.data";
+
+    function loadData() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved) {
+          return {
+            subjects: (saved.subjects || []).map((subject) => ({ syllabus: "", notes: [], ...subject })),
+            tasks: saved.tasks || [],
+            exams: saved.exams || [],
+            timetable: saved.timetable || [],
+          };
+        }
+      } catch (error) {
+        console.error("Could not read saved data:", error);
+      }
+      return { subjects: [], tasks: [], exams: [], timetable: [] };
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    let data = loadData();
+    let currentSubjectId = null;
+
+    // ============ Helpers ============
+    const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+    const MS_PER_DAY = 1000 * 60 * 60 * 24;
+
+    function createId() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function todayString() {
+      const now = new Date();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const day = String(now.getDate()).padStart(2, "0");
+      return `${now.getFullYear()}-${month}-${day}`;
+    }
+
+    // Converts "YYYY-MM-DD" into a date at midnight, on the device's local time.
+    function parseLocalDate(dateString) {
+      const [year, month, day] = dateString.split("-").map(Number);
+      return new Date(year, month - 1, day);
+    }
+
+    // Days from today to the given date. 0 = today, negative = already passed.
+    function daysUntil(dateString) {
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return Math.round((parseLocalDate(dateString) - today) / MS_PER_DAY);
+    }
+
+    function describeDays(days) {
+      if (days < 0) return "Passed";
+      if (days === 0) return "Today";
+      if (days === 1) return "Tomorrow";
+      return `${days} days left`;
+    }
+
+    function isOverdue(task) {
+      return !task.completed && Boolean(task.dueDate) && task.dueDate < todayString();
+    }
+
+    function findSubject(subjectId) {
+      return data.subjects.find((subject) => subject.id === subjectId);
+    }
+
+    function capitalize(text) {
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function percent(part, whole) {
+      return whole === 0 ? 0 : Math.round((part / whole) * 100);
+    }
+
+    function makeButton(label, onClick, extraClass = "") {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = `small-btn ${extraClass}`.trim();
+      button.textContent = label;
+      button.addEventListener("click", onClick);
+      return button;
+    }
+
+    function showMessage(element, text, isError) {
+      element.style.color = isError ? "#b91c1c" : "#15803d";
+      element.textContent = text;
+    }
+
+    // Times are "HH:MM" text, so text comparison orders them correctly.
+    // Two study slots clash if they're on the same day and their times overlap.
+    function slotsOverlap(first, second) {
+      return first.day === second.day && first.start < second.end && second.start < first.end;
+    }
+
+    function makeCard(headingText) {
+      const card = document.createElement("div");
+      card.className = "card-form";
+      const heading = document.createElement("h3");
+      heading.textContent = headingText;
+      card.appendChild(heading);
+      return card;
+    }
+
+    function makeLine(text) {
+      const line = document.createElement("p");
+      line.className = "meta";
+      line.textContent = text;
+      return line;
+    }
+
+    // ============ Elements ============
+    const menuToggle = document.getElementById("menu-toggle");
+    const sideMenu = document.getElementById("side-menu");
+    const menuBackdrop = document.getElementById("menu-backdrop");
+    const navButtons = document.querySelectorAll(".nav-btn");
+    const views = document.querySelectorAll(".view");
+
+    const homeSummary = document.getElementById("home-summary");
+    const homeExtras = document.getElementById("home-extras");
+    const homeEmpty = document.getElementById("home-empty");
+    const homeSubjects = document.getElementById("home-subjects");
+
+    const subjectForm = document.getElementById("subject-form");
+    const subjectName = document.getElementById("subject-name");
+    const subjectColor = document.getElementById("subject-color");
+    const subjectList = document.getElementById("subject-list");
+
+    const detailTitle = document.getElementById("detail-title");
+    const backHome = document.getElementById("back-home");
+    const syllabusText = document.getElementById("syllabus-text");
+    const syllabusSave = document.getElementById("syllabus-save");
+    const syllabusMessage = document.getElementById("syllabus-message");
+    const noteForm = document.getElementById("note-form");
+    const noteTitle = document.getElementById("note-title");
+    const noteText = document.getElementById("note-text");
+    const noteList = document.getElementById("note-list");
+    const detailDelete = document.getElementById("detail-delete");
+
+    const taskForm = document.getElementById("task-form");
+    const taskTitle = document.getElementById("task-title");
+    const taskSubject = document.getElementById("task-subject");
+    const taskDue = document.getElementById("task-due");
+    const taskPriority = document.getElementById("task-priority");
+    const taskMessage = document.getElementById("task-message");
+    const taskList = document.getElementById("task-list");
+    const taskSearch = document.getElementById("task-search");
+    const taskFilter = document.getElementById("task-filter");
+
+    const examForm = document.getElementById("exam-form");
+    const examTitle = document.getElementById("exam-title");
+    const examSubject = document.getElementById("exam-subject");
+    const examDate = document.getElementById("exam-date");
+    const examTime = document.getElementById("exam-time");
+    const examVenue = document.getElementById("exam-venue");
+    const examMessage = document.getElementById("exam-message");
+    const examList = document.getElementById("exam-list");
+
+    const ttForm = document.getElementById("timetable-form");
+    const ttSubject = document.getElementById("tt-subject");
+    const ttDay = document.getElementById("tt-day");
+    const ttStart = document.getElementById("tt-start");
+    const ttEnd = document.getElementById("tt-end");
+    const ttMessage = document.getElementById("tt-message");
+    const ttList = document.getElementById("tt-list");
+
+    const overallFill = document.getElementById("overall-fill");
+    const overallText = document.getElementById("overall-text");
+    const progressSubjects = document.getElementById("progress-subjects");
+
+    // ============ Side menu and navigation ============
+    function setMenuOpen(isOpen) {
+      sideMenu.classList.toggle("open", isOpen);
+      menuBackdrop.classList.toggle("open", isOpen);
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+    }
+
+    menuToggle.addEventListener("click", () => setMenuOpen(!sideMenu.classList.contains("open")));
+    menuBackdrop.addEventListener("click", () => setMenuOpen(false));
+
+    // Fills a subject dropdown with the current subjects, keeping the selected one.
+    function fillSubjectSelect(select, placeholderText) {
+      const selected = select.value;
+      select.innerHTML = "";
+
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = placeholderText;
+      select.appendChild(placeholder);
+
+      data.subjects.forEach((subject) => {
+        const option = document.createElement("option");
+        option.value = subject.id;
+        option.textContent = subject.name;
+        select.appendChild(option);
+      });
+
+      select.value = selected;
+    }
+
+    function renderSubjectSelects() {
+      fillSubjectSelect(taskSubject, "No subject");
+      fillSubjectSelect(examSubject, "No subject");
+      fillSubjectSelect(ttSubject, "Choose a subject");
+    }
+
+    // Redraws a screen each time it opens, so it always shows the latest data.
+    function renderScreen(viewId) {
+      if (viewId === "view-home") renderHome();
+      if (viewId === "view-subjects") renderSubjects();
+      if (viewId === "view-subject") renderSubjectDetail();
+      if (viewId === "view-tasks") { renderSubjectSelects(); renderTasks(); }
+      if (viewId === "view-exams") { renderSubjectSelects(); renderExams(); }
+      if (viewId === "view-timetable") { renderSubjectSelects(); renderTimetable(); }
+      if (viewId === "view-progress") renderProgress();
+    }
+
+    function showView(viewId) {
+      views.forEach((view) => view.classList.toggle("active", view.id === viewId));
+      navButtons.forEach((button) => button.classList.toggle("active", button.dataset.view === viewId));
+      renderScreen(viewId);
+      window.scrollTo(0, 0);
+    }
+
+    navButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        showView(button.dataset.view);
+        setMenuOpen(false);
+      });
+    });
+
+    // ============ Home ============
+    function renderHome() {
+      const pendingCount = data.tasks.filter((task) => !task.completed).length;
+      homeSummary.textContent = data.tasks.length === 0
+        ? "No tasks yet."
+        : `${pendingCount} pending task(s) across all subjects.`;
+
+      renderHomeExtras();
+
+      homeSubjects.innerHTML = "";
+      homeEmpty.hidden = data.subjects.length > 0;
+
+      data.subjects.forEach((subject) => {
+        const subjectTasks = data.tasks.filter((task) => task.subjectId === subject.id);
+        const pending = subjectTasks.filter((task) => !task.completed).length;
+
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "subject-card";
+        card.style.borderTopColor = subject.color;
+
+        const name = document.createElement("strong");
+        name.textContent = subject.name;
+
+        card.append(
+          name,
+          makeLine(`${pending} pending task(s)`),
+          makeLine(`${subject.notes.length} note(s)  •  ${subject.syllabus ? "Syllabus added" : "No syllabus yet"}`)
+        );
+        card.addEventListener("click", () => openSubject(subject.id));
+        homeSubjects.appendChild(card);
+      });
+    }
+
+    // The next exam and today's study slots.
+    function renderHomeExtras() {
+      homeExtras.innerHTML = "";
+
+      const upcoming = data.exams
+        .filter((exam) => daysUntil(exam.date) >= 0)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      const examCard = makeCard("Next exam");
+      if (upcoming.length === 0) {
+        examCard.appendChild(makeLine("No upcoming exams."));
+      } else {
+        const nextExam = upcoming[0];
+        const subject = nextExam.subjectId ? findSubject(nextExam.subjectId) : null;
+        const subjectPart = subject ? ` (${subject.name})` : "";
+        examCard.appendChild(makeLine(`${nextExam.title}${subjectPart}  •  ${describeDays(daysUntil(nextExam.date))}`));
+      }
+      homeExtras.appendChild(examCard);
+
+      // JavaScript counts Sunday as 0, so convert to Monday = 1 ... Sunday = 7.
+      const jsDay = new Date().getDay();
+      const dayNumber = jsDay === 0 ? 7 : jsDay;
+
+      const todaySlots = data.timetable
+        .filter((slot) => slot.day === dayNumber)
+        .sort((a, b) => a.start.localeCompare(b.start));
+
+      const todayCard = makeCard("Today's study");
+      if (todaySlots.length === 0) {
+        todayCard.appendChild(makeLine("No study slots planned for today."));
+      } else {
+        todaySlots.forEach((slot) => {
+          const subject = findSubject(slot.subjectId);
+          todayCard.appendChild(makeLine(`${slot.start} to ${slot.end}  •  ${subject ? subject.name : "No subject"}`));
+        });
+      }
+      homeExtras.appendChild(todayCard);
+    }
+
+    // ============ Subjects ============
+    function renderSubjects() {
+      subjectList.innerHTML = "";
+
+      if (data.subjects.length === 0) {
+        subjectList.innerHTML = '<li class="empty">No subjects yet. Add one above.</li>';
+        return;
+      }
+
+      data.subjects.forEach((subject) => {
+        const taskCount = data.tasks.filter((task) => task.subjectId === subject.id).length;
+
+        const li = document.createElement("li");
+        li.className = "item";
+
+        const swatch = document.createElement("span");
+        swatch.className = "swatch";
+        swatch.style.background = subject.color;
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+        const title = document.createElement("strong");
+        title.textContent = subject.name;
+        body.append(title, makeLine(`${taskCount} task(s)  •  ${subject.notes.length} note(s)`));
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+        actions.append(
+          makeButton("Open", () => openSubject(subject.id)),
+          makeButton("Delete", () => deleteSubject(subject.id), "danger")
+        );
+
+        li.append(swatch, body, actions);
+        subjectList.appendChild(li);
+      });
+    }
+
+    subjectForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const name = subjectName.value.trim();
+      if (!name) return;
+
+      data.subjects.push({
+        id: createId(),
+        name: name,
+        color: subjectColor.value,
+        syllabus: "",
+        notes: [],
+      });
+      saveData();
+      subjectForm.reset();
+      renderSubjectSelects();
+      renderSubjects();
+    });
+
+    function deleteSubject(subjectId) {
+      const subject = findSubject(subjectId);
+      if (!subject) return;
+      if (!confirm(`Delete "${subject.name}" with its syllabus and notes? Its tasks, exams, and study slots will stay, without a subject.`)) {
+        return;
+      }
+
+      data.subjects = data.subjects.filter((item) => item.id !== subjectId);
+      [data.tasks, data.exams, data.timetable].forEach((list) => {
+        list.forEach((item) => {
+          if (item.subjectId === subjectId) item.subjectId = null;
+        });
+      });
+      if (currentSubjectId === subjectId) currentSubjectId = null;
+
+      saveData();
+      renderSubjectSelects();
+      showView("view-subjects");
+    }
+
+    // ============ Subject detail: syllabus and notes ============
+    function openSubject(subjectId) {
+      currentSubjectId = subjectId;
+      showView("view-subject");
+    }
+
+    function renderSubjectDetail() {
+      const subject = findSubject(currentSubjectId);
+      if (!subject) {
+        showView("view-home");
+        return;
+      }
+
+      detailTitle.textContent = subject.name;
+      detailTitle.style.color = subject.color;
+      syllabusText.value = subject.syllabus;
+      syllabusMessage.textContent = "";
+      noteList.innerHTML = "";
+
+      if (subject.notes.length === 0) {
+        noteList.innerHTML = '<li class="empty">No notes yet. Add one above.</li>';
+        return;
+      }
+
+      subject.notes.forEach((note) => {
+        const li = document.createElement("li");
+        li.className = "item";
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+        const noteTitleLine = document.createElement("strong");
+        noteTitleLine.textContent = note.title;
+        const noteBody = document.createElement("div");
+        noteBody.className = "note-text";
+        noteBody.textContent = note.text;
+        body.append(noteTitleLine, noteBody, makeLine(`Added ${note.createdAt}`));
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+        actions.append(
+          makeButton("Edit", () => editNote(note.id)),
+          makeButton("Delete", () => deleteNote(note.id), "danger")
+        );
+
+        li.append(body, actions);
+        noteList.appendChild(li);
+      });
+    }
+
+    backHome.addEventListener("click", () => showView("view-home"));
+
+    syllabusSave.addEventListener("click", () => {
+      const subject = findSubject(currentSubjectId);
+      if (!subject) return;
+      subject.syllabus = syllabusText.value.trim();
+      saveData();
+      showMessage(syllabusMessage, "Syllabus saved.", false);
+    });
+
+    noteForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const subject = findSubject(currentSubjectId);
+      if (!subject) return;
+
+      const title = noteTitle.value.trim();
+      if (!title) {
+        alert("Please enter a note title.");
+        return;
+      }
+
+      subject.notes.push({
+        id: createId(),
+        title: title,
+        text: noteText.value.trim(),
+        createdAt: todayString(),
+      });
+      saveData();
+      noteForm.reset();
+      renderSubjectDetail();
+    });
+
+    function editNote(noteId) {
+      const subject = findSubject(currentSubjectId);
+      const note = subject ? subject.notes.find((item) => item.id === noteId) : null;
+      if (!note) return;
+
+      const newTitle = prompt("Edit note title:", note.title);
+      if (newTitle === null || !newTitle.trim()) return;
+      const newText = prompt("Edit note text:", note.text);
+      if (newText === null) return;
+
+      note.title = newTitle.trim();
+      note.text = newText.trim();
+      saveData();
+      renderSubjectDetail();
+    }
+
+    function deleteNote(noteId) {
+      const subject = findSubject(currentSubjectId);
+      if (!subject || !confirm("Delete this note?")) return;
+      subject.notes = subject.notes.filter((item) => item.id !== noteId);
+      saveData();
+      renderSubjectDetail();
+    }
+
+    detailDelete.addEventListener("click", () => deleteSubject(currentSubjectId));
+
+    // ============ Tasks ============
+    taskForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const title = taskTitle.value.trim();
+      if (!title) {
+        showMessage(taskMessage, "Please enter a task title.", true);
+        return;
+      }
+
+      data.tasks.push({
+        id: createId(),
+        title: title,
+        subjectId: taskSubject.value || null,
+        dueDate: taskDue.value || null,
+        priority: taskPriority.value,
+        completed: false,
+      });
+      saveData();
+      taskForm.reset();
+      showMessage(taskMessage, "Task added.", false);
+      renderTasks();
+    });
+
+    // Applies the search box and the filter, then sorts by due date.
+    function getVisibleTasks() {
+      const search = taskSearch.value.trim().toLowerCase();
+      const filter = taskFilter.value;
+
+      return data.tasks
+        .filter((task) => {
+          if (search && !task.title.toLowerCase().includes(search)) return false;
+          if (filter === "pending") return !task.completed;
+          if (filter === "completed") return task.completed;
+          if (filter === "overdue") return isOverdue(task);
+          return true;
+        })
+        .sort((a, b) => {
+          if (a.dueDate && b.dueDate) return a.dueDate.localeCompare(b.dueDate);
+          if (a.dueDate) return -1;
+          if (b.dueDate) return 1;
+          return 0;
+        });
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+      const tasks = getVisibleTasks();
+
+      if (tasks.length === 0) {
+        taskList.innerHTML = '<li class="empty">No tasks match. Add one above.</li>';
+        return;
+      }
+
+      tasks.forEach((task) => {
+        const li = document.createElement("li");
+        let className = "item";
+        if (task.completed) className += " done";
+        if (isOverdue(task)) className += " overdue";
+        li.className = className;
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+        const title = document.createElement("strong");
+        title.textContent = task.title;
+
+        const parts = [];
+        const subject = task.subjectId ? findSubject(task.subjectId) : null;
+        if (subject) parts.push(subject.name);
+        parts.push(`Priority: ${capitalize(task.priority)}`);
+        if (task.dueDate) {
+          parts.push(`Due: ${task.dueDate}${isOverdue(task) ? " (overdue)" : ""}`);
+        }
+        body.append(title, makeLine(parts.join("  •  ")));
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+        actions.append(
+          makeButton(task.completed ? "Undo" : "Done", () => toggleTask(task.id)),
+          makeButton("Edit", () => editTask(task.id)),
+          makeButton("Delete", () => deleteTask(task.id), "danger")
+        );
+
+        li.append(body, actions);
+        taskList.appendChild(li);
+      });
+    }
+
+    function toggleTask(taskId) {
+      const task = data.tasks.find((item) => item.id === taskId);
+      if (!task) return;
+      task.completed = !task.completed;
+      saveData();
+      renderTasks();
+    }
+
+    function editTask(taskId) {
+      const task = data.tasks.find((item) => item.id === taskId);
+      if (!task) return;
+      const newTitle = prompt("Edit task title:", task.title);
+      if (newTitle === null || !newTitle.trim()) return;
+      task.title = newTitle.trim();
+      saveData();
+      renderTasks();
+    }
+
+    function deleteTask(taskId) {
+      if (!confirm("Delete this task?")) return;
+      data.tasks = data.tasks.filter((item) => item.id !== taskId);
+      saveData();
+      renderTasks();
+    }
+
+    taskSearch.addEventListener("input", renderTasks);
+    taskFilter.addEventListener("change", renderTasks);
+
+    // ============ Exams ============
+    examForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const title = examTitle.value.trim();
+      if (!title) {
+        showMessage(examMessage, "Please enter the exam name.", true);
+        return;
+      }
+      if (!examDate.value) {
+        showMessage(examMessage, "Please choose the exam date.", true);
+        return;
+      }
+
+      data.exams.push({
+        id: createId(),
+        title: title,
+        subjectId: examSubject.value || null,
+        date: examDate.value,
+        time: examTime.value || "",
+        venue: examVenue.value.trim(),
+      });
+      saveData();
+      examForm.reset();
+      showMessage(examMessage, "Exam added.", false);
+      renderExams();
+    });
+
+    // Upcoming exams first (soonest first), then passed exams.
+    function renderExams() {
+      examList.innerHTML = "";
+
+      if (data.exams.length === 0) {
+        examList.innerHTML = '<li class="empty">No exams yet. Add one above.</li>';
+        return;
+      }
+
+      const sorted = [...data.exams].sort((a, b) => {
+        const aPassed = daysUntil(a.date) < 0;
+        const bPassed = daysUntil(b.date) < 0;
+        if (aPassed !== bPassed) return aPassed ? 1 : -1;
+        return a.date.localeCompare(b.date);
+      });
+
+      sorted.forEach((exam) => {
+        const days = daysUntil(exam.date);
+
+        const li = document.createElement("li");
+        li.className = days < 0 ? "item done" : "item";
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+        const title = document.createElement("strong");
+        title.textContent = exam.title;
+
+        const subject = exam.subjectId ? findSubject(exam.subjectId) : null;
+        const parts = [];
+        if (subject) parts.push(subject.name);
+        parts.push(exam.date);
+        if (exam.time) parts.push(exam.time);
+        if (exam.venue) parts.push(exam.venue);
+
+        const countdown = makeLine(describeDays(days));
+        countdown.style.fontWeight = "600";
+        countdown.style.color = days >= 0 && days <= 3 ? "#dc2626" : "#4f46e5";
+
+        body.append(title, makeLine(parts.join("  •  ")), countdown);
+
+        const actions = document.createElement("div");
+        actions.className = "item-actions";
+        actions.append(makeButton("Delete", () => deleteExam(exam.id), "danger"));
+
+        li.append(body, actions);
+        examList.appendChild(li);
+      });
+    }
+
+    function deleteExam(examId) {
+      if (!confirm("Delete this exam?")) return;
+      data.exams = data.exams.filter((exam) => exam.id !== examId);
+      saveData();
+      renderExams();
+    }
+
+    // ============ Timetable ============
+    ttForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (!ttSubject.value) {
+        showMessage(ttMessage, "Please choose a subject.", true);
+        return;
+      }
+      if (!ttStart.value || !ttEnd.value) {
+        showMessage(ttMessage, "Please enter both the start and end time.", true);
+        return;
+      }
+      if (ttEnd.value <= ttStart.value) {
+        showMessage(ttMessage, "The end time must be after the start time.", true);
+        return;
+      }
+
+      const candidate = {
+        id: createId(),
+        subjectId: ttSubject.value,
+        day: Number(ttDay.value),
+        start: ttStart.value,
+        end: ttEnd.value,
+      };
+
+      const clash = data.timetable.find((slot) => slotsOverlap(slot, candidate));
+      if (clash) {
+        const clashSubject = findSubject(clash.subjectId);
+        const name = clashSubject ? clashSubject.name : "another slot";
+        showMessage(ttMessage, `This clashes with ${name} (${clash.start} to ${clash.end}).`, true);
+        return;
+      }
+
+      data.timetable.push(candidate);
+      saveData();
+      ttForm.reset();
+      showMessage(ttMessage, "Study slot added.", false);
+      renderTimetable();
+    });
+
+    // Groups slots by day, Monday first, sorted by start time within each day.
+    function renderTimetable() {
+      ttList.innerHTML = "";
+
+      if (data.timetable.length === 0) {
+        ttList.innerHTML = '<p class="empty">No study slots yet. Add one above.</p>';
+        return;
+      }
+
+      for (let day = 1; day <= 7; day++) {
+        const slots = data.timetable
+          .filter((slot) => slot.day === day)
+          .sort((a, b) => a.start.localeCompare(b.start));
+
+        if (slots.length === 0) continue;
+
+        const heading = document.createElement("h3");
+        heading.className = "day-heading";
+        heading.textContent = DAY_NAMES[day - 1];
+        ttList.appendChild(heading);
+
+        const list = document.createElement("ul");
+        list.className = "item-list";
+
+        slots.forEach((slot) => {
+          const subject = findSubject(slot.subjectId);
+
+          const li = document.createElement("li");
+          li.className = "item";
+          if (subject) li.style.borderLeft = `6px solid ${subject.color}`;
+
+          const body = document.createElement("div");
+          body.className = "item-body";
+          const title = document.createElement("strong");
+          title.textContent = subject ? subject.name : "No subject";
+          body.append(title, makeLine(`${slot.start} to ${slot.end}`));
+
+          const actions = document.createElement("div");
+          actions.className = "item-actions";
+          actions.append(makeButton("Delete", () => deleteSlot(slot.id), "danger"));
+
+          li.append(body, actions);
+          list.appendChild(li);
+        });
+
+        ttList.appendChild(list);
+      }
+    }
+
+    function deleteSlot(slotId) {
+      if (!confirm("Delete this study slot?")) return;
+      data.timetable = data.timetable.filter((slot) => slot.id !== slotId);
+      saveData();
+      renderTimetable();
+    }
+
+    // ============ Progress ============
+    function renderProgress() {
+      const total = data.tasks.length;
+      const completed = data.tasks.filter((task) => task.completed).length;
+      const overdue = data.tasks.filter((task) => isOverdue(task)).length;
+
+      document.getElementById("stat-total").textContent = total;
+      document.getElementById("stat-completed").textContent = completed;
+      document.getElementById("stat-pending").textContent = total - completed;
+      document.getElementById("stat-overdue").textContent = overdue;
+
+      if (total === 0) {
+        overallFill.style.width = "0%";
+        overallText.textContent = "Not started. Add tasks to track your progress.";
+      } else {
+        const overallPercent = percent(completed, total);
+        overallFill.style.width = `${overallPercent}%`;
+        overallText.textContent = `${overallPercent}% complete (${completed} of ${total} tasks)`;
+      }
+
+      progressSubjects.innerHTML = "";
+
+      if (data.subjects.length === 0) {
+        progressSubjects.innerHTML = '<li class="empty">Add subjects to see progress for each one.</li>';
+        return;
+      }
+
+      data.subjects.forEach((subject) => {
+        const subjectTasks = data.tasks.filter((task) => task.subjectId === subject.id);
+        const subjectDone = subjectTasks.filter((task) => task.completed).length;
+        const subjectPercent = percent(subjectDone, subjectTasks.length);
+
+        const li = document.createElement("li");
+        li.className = "item";
+
+        const body = document.createElement("div");
+        body.className = "item-body";
+
+        const title = document.createElement("strong");
+        title.textContent = subject.name;
+
+        const bar = document.createElement("div");
+        bar.className = "bar";
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = `${subjectPercent}%`;
+        fill.style.background = subject.color;
+        bar.appendChild(fill);
+
+        const detail = makeLine(
+          subjectTasks.length === 0
+            ? "No tasks yet"
+            : `${subjectPercent}% (${subjectDone} of ${subjectTasks.length} tasks)`
+        );
+
+        body.append(title, bar, detail);
+        li.appendChild(body);
+        progressSubjects.appendChild(li);
+      });
+    }
+
+    // ============ Start the app ============
+    renderSubjectSelects();
+    renderHome();
+    renderSubjects();
+    renderTasks();
+    renderExams();
+    renderTimetable();
+    renderProgress();
+
+    // Register the service worker so the app works offline and can be installed.
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("sw.js");
+      navigator.serviceWorker.register("sw.js").catch((error) => {
+        console.error("Service worker failed:", error);
+      });
     }
   </script>
 </body>
