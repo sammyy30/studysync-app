@@ -431,3 +431,42 @@ navButtons.forEach((button) => {
     }
   });
 });
+
+// ---------- Side menu ----------
+
+const menuToggle = document.getElementById("menu-toggle");
+const sideMenu = document.getElementById("side-menu");
+const menuBackdrop = document.getElementById("menu-backdrop");
+
+// Opens or closes the side menu and the dark background behind it.
+function setMenuOpen(isOpen) {
+  sideMenu.classList.toggle("open", isOpen);
+  menuBackdrop.classList.toggle("open", isOpen);
+  menuToggle.setAttribute("aria-expanded", String(isOpen));
+}
+
+menuToggle.addEventListener("click", () => {
+  setMenuOpen(!sideMenu.classList.contains("open"));
+});
+
+// Tapping the dark area closes the menu.
+menuBackdrop.addEventListener("click", () => setMenuOpen(false));
+
+// Choosing a screen closes the menu, so the screen is visible.
+navButtons.forEach((button) => {
+  button.addEventListener("click", () => setMenuOpen(false));
+});
+
+// ---------- Startup animation ----------
+
+const splash = document.getElementById("splash");
+const splashLogo = document.getElementById("splash-logo");
+
+// Timeline:
+// 0.0s  logo grows into the center (CSS)
+// 1.4s  logo shrinks into the app icon position
+// 2.0s  the whole splash screen fades out, revealing the app
+// 2.7s  splash is removed from the page
+setTimeout(() => splashLogo.classList.add("shrink"), 1400);
+setTimeout(() => splash.classList.add("hide"), 2000);
+setTimeout(() => splash.remove(), 2700);

@@ -6,14 +6,38 @@
   <meta name="theme-color" content="#4f46e5">
   <title>StudySync</title>
   <link rel="stylesheet" href="css/style.css">
-    <link rel="manifest" href="manifest.json">
+  <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon.svg">
 </head>
 <body>
 
+  <!-- Startup animation: the logo shrinks into the app icon, then the screen fades out -->
+  <div id="splash" class="splash">
+    <img id="splash-logo" class="splash-logo" src="icon.svg" alt="StudySync logo">
+  </div>
+
   <header class="app-header">
+    <button id="menu-toggle" class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side-menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
     <h1>StudySync</h1>
   </header>
+
+  <!-- Dark background behind the open menu. Tapping it closes the menu. -->
+  <div id="menu-backdrop" class="menu-backdrop"></div>
+
+  <!-- Side menu that slides in when the three lines are tapped -->
+  <nav id="side-menu" class="side-menu" aria-label="Main menu">
+    <h2 class="menu-title">Menu</h2>
+    <button class="nav-btn active" data-view="view-home">Home</button>
+    <button class="nav-btn" data-view="view-tasks">Tasks</button>
+    <button class="nav-btn" data-view="view-subjects">Subjects</button>
+    <button class="nav-btn" data-view="view-exams">Exams</button>
+    <button class="nav-btn" data-view="view-timetable">Timetable</button>
+    <button class="nav-btn" data-view="view-progress">Progress</button>
+  </nav>
 
   <main class="app-main">
     <section id="view-home" class="view active">
@@ -84,37 +108,28 @@
     </section>
 
     <section id="view-progress" class="view">
-  <h2>Progress</h2>
+      <h2>Progress</h2>
 
-  <div class="stats">
-    <div class="stat"><span id="stat-total">0</span><small>Total</small></div>
-    <div class="stat"><span id="stat-completed">0</span><small>Completed</small></div>
-    <div class="stat"><span id="stat-pending">0</span><small>Pending</small></div>
-    <div class="stat"><span id="stat-overdue">0</span><small>Overdue</small></div>
-  </div>
+      <div class="stats">
+        <div class="stat"><span id="stat-total">0</span><small>Total</small></div>
+        <div class="stat"><span id="stat-completed">0</span><small>Completed</small></div>
+        <div class="stat"><span id="stat-pending">0</span><small>Pending</small></div>
+        <div class="stat"><span id="stat-overdue">0</span><small>Overdue</small></div>
+      </div>
 
-  <div class="card-form">
-    <h3>Overall progress</h3>
-    <div class="bar"><div id="overall-fill" class="bar-fill"></div></div>
-    <p id="overall-text" class="meta">Not started</p>
-  </div>
+      <div class="card-form">
+        <h3>Overall progress</h3>
+        <div class="bar"><div id="overall-fill" class="bar-fill"></div></div>
+        <p id="overall-text" class="meta">Not started</p>
+      </div>
 
-  <h3>By subject</h3>
-  <ul id="progress-subjects" class="item-list"></ul>
-</section>
+      <h3>By subject</h3>
+      <ul id="progress-subjects" class="item-list"></ul>
+    </section>
   </main>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="view-home">Home</button>
-    <button class="nav-btn" data-view="view-tasks">Tasks</button>
-    <button class="nav-btn" data-view="view-subjects">Subjects</button>
-    <button class="nav-btn" data-view="view-exams">Exams</button>
-    <button class="nav-btn" data-view="view-timetable">Timetable</button>
-    <button class="nav-btn" data-view="view-progress">Progress</button>
-  </nav>
-
   <script src="js/app.js"></script>
-    <script>
+  <script>
     // Registers the service worker so the app can work offline and be installed.
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("sw.js");
