@@ -445,3 +445,93 @@ body {
     width: 280px;
   }
 }
+
+/* ---------- Hidden elements stay hidden ---------- */
+[hidden] {
+  display: none !important;
+}
+
+/* ---------- Subject cards on Home ---------- */
+.subject-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 560px) {
+  .subject-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.subject-card {
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 6px solid var(--primary);
+  border-radius: 12px;
+  padding: 1rem;
+  cursor: pointer;
+}
+
+.subject-card strong {
+  display: block;
+  font-size: 1.05rem;
+  margin-bottom: 0.3rem;
+}
+
+/* ---------- Subject page ---------- */
+.back-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.25rem 0;
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+}
+
+.card-form h3 {
+  margin: 0 0 0.25rem;
+}
+
+.card-form textarea {
+  width: 100%;
+  padding: 0.6rem;
+  font-size: 1rem;
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+  resize: vertical;
+}
+
+.save-btn {
+  width: 100%;
+  margin-top: 0.75rem;
+  padding: 0.7rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.note-text {
+  white-space: pre-wrap;
+  font-size: 0.9rem;
+  margin-top: 0.35rem;
+}
+
+.small-btn.full {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.7rem;
+  font-size: 0.95rem;
+}

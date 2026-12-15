@@ -41,9 +41,11 @@
 
   <main class="app-main">
     <section id="view-home" class="view active">
-      <h2>Home</h2>
-      <p>Your day at a glance. Coming in a later step.</p>
-    </section>
+  <h2>Home</h2>
+  <p id="home-summary" class="meta"></p>
+  <p id="home-empty" class="empty" hidden>No subjects yet. Open the menu, go to Subjects, and add one.</p>
+  <div id="home-subjects" class="subject-grid"></div>
+</section>
 
     <section id="view-tasks" class="view">
       <h2>Tasks</h2>
@@ -125,6 +127,33 @@
 
       <h3>By subject</h3>
       <ul id="progress-subjects" class="item-list"></ul>
+    </section>
+        <section id="view-subject" class="view">
+      <button id="back-home" class="back-btn" type="button">← Back to Home</button>
+      <h2 id="detail-title">Subject</h2>
+
+      <div class="card-form">
+        <h3>Syllabus</h3>
+        <textarea id="syllabus-text" rows="8" placeholder="Type or paste the syllabus here..."></textarea>
+        <button id="syllabus-save" class="save-btn" type="button">Save syllabus</button>
+        <p id="syllabus-message" class="message" role="status"></p>
+      </div>
+
+      <form id="note-form" class="card-form">
+        <h3>Add a note</h3>
+        <label for="note-title">Note title</label>
+        <input id="note-title" type="text" maxlength="200">
+
+        <label for="note-text">Note</label>
+        <textarea id="note-text" rows="5"></textarea>
+
+        <button type="submit">Add note</button>
+      </form>
+
+      <h3>Notes</h3>
+      <ul id="note-list" class="item-list"></ul>
+
+      <button id="detail-delete" class="small-btn danger full" type="button">Delete this subject</button>
     </section>
   </main>
 

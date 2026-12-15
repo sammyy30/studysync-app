@@ -2,7 +2,7 @@
 
 // Change this name (for example to "studysync-v2") whenever you update the app,
 // so phones download the new files instead of the old saved ones.
-const CACHE_NAME = "studysync-v2";
+const CACHE_NAME = "studysync-v3";
 
 const APP_FILES = [
   "./",
