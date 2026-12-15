@@ -1,12 +1,116 @@
-   <!DOCTYPE html>
-   <html lang="en">
-   <head>
-     <meta charset="UTF-8">
-     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-     <title>StudySync</title>
-   </head>
-   <body>
-     <h1>StudySync</h1>
-     <p>Smart Student Study Planner. Setup is working.</p>
-   </body>
-   </html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <title>StudySync</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="app-header">
+    <h1>StudySync</h1>
+  </header>
+
+  <main class="app-main">
+    <section id="view-home" class="view active">
+      <h2>Home</h2>
+      <p>Your day at a glance. Coming in a later step.</p>
+    </section>
+
+    <section id="view-tasks" class="view">
+      <h2>Tasks</h2>
+      <form id="task-form" class="card-form">
+        <label for="task-title">Task title</label>
+        <input id="task-title" type="text" maxlength="200">
+
+        <label for="task-subject">Subject</label>
+        <select id="task-subject">
+          <option value="">No subject</option>
+        </select>
+
+        <label for="task-due">Due date</label>
+        <input id="task-due" type="date">
+
+        <label for="task-priority">Priority</label>
+        <select id="task-priority">
+          <option value="low">Low</option>
+          <option value="medium" selected>Medium</option>
+          <option value="high">High</option>
+        </select>
+
+        <button type="submit">Add task</button>
+        <p id="task-message" class="message" role="status"></p>
+      </form>
+
+      <div class="toolbar">
+        <input id="task-search" type="search" placeholder="Search tasks">
+        <select id="task-filter">
+          <option value="all">All</option>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+          <option value="overdue">Overdue</option>
+        </select>
+      </div>
+
+      <ul id="task-list" class="item-list"></ul>
+    </section>
+
+    <section id="view-subjects" class="view">
+      <h2>Subjects</h2>
+      <form id="subject-form" class="card-form">
+        <label for="subject-name">Subject name</label>
+        <input id="subject-name" type="text" maxlength="100">
+
+        <label for="subject-color">Color</label>
+        <input id="subject-color" type="color" value="#4f46e5">
+
+        <button type="submit">Add subject</button>
+      </form>
+      <ul id="subject-list" class="item-list"></ul>
+    </section>
+
+    <section id="view-exams" class="view">
+      <h2>Exams</h2>
+      <p>Your exams. Coming in a later step.</p>
+    </section>
+
+    <section id="view-timetable" class="view">
+      <h2>Timetable</h2>
+      <p>Your weekly plan. Coming in a later step.</p>
+    </section>
+
+    <section id="view-progress" class="view">
+  <h2>Progress</h2>
+
+  <div class="stats">
+    <div class="stat"><span id="stat-total">0</span><small>Total</small></div>
+    <div class="stat"><span id="stat-completed">0</span><small>Completed</small></div>
+    <div class="stat"><span id="stat-pending">0</span><small>Pending</small></div>
+    <div class="stat"><span id="stat-overdue">0</span><small>Overdue</small></div>
+  </div>
+
+  <div class="card-form">
+    <h3>Overall progress</h3>
+    <div class="bar"><div id="overall-fill" class="bar-fill"></div></div>
+    <p id="overall-text" class="meta">Not started</p>
+  </div>
+
+  <h3>By subject</h3>
+  <ul id="progress-subjects" class="item-list"></ul>
+</section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="view-home">Home</button>
+    <button class="nav-btn" data-view="view-tasks">Tasks</button>
+    <button class="nav-btn" data-view="view-subjects">Subjects</button>
+    <button class="nav-btn" data-view="view-exams">Exams</button>
+    <button class="nav-btn" data-view="view-timetable">Timetable</button>
+    <button class="nav-btn" data-view="view-progress">Progress</button>
+  </nav>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

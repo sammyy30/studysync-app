@@ -1,20 +1,14 @@
-/* ===== StudySync stylesheet ===== */
-
-/* 1. Colors and spacing. Change these values to restyle the whole site. */
+/* ---------- Colors and sizes ---------- */
 :root {
-  --color-primary: #4f46e5;
-  --color-primary-dark: #3730a3;
-  --color-background: #f3f4f6;
-  --color-surface: #ffffff;
-  --color-text: #1f2937;
-  --color-muted: #6b7280;
-  --color-border: #e5e7eb;
-  --sidebar-width: 240px;
-  --radius: 10px;
-  --spacing: 1.5rem;
+  --primary: #4f46e5;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --text: #1f2937;
+  --muted: #6b7280;
+  --border: #e5e7eb;
+  --nav-height: 64px;
 }
 
-/* 2. Basic reset so sizes behave predictably */
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -22,162 +16,280 @@
 body {
   margin: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-  background: var(--color-background);
-  color: var(--color-text);
-  line-height: 1.5;
-  display: flex;
-  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  /* Leaves room at the bottom so the menu doesn't cover the content. */
+  padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
 }
 
-/* 3. Sidebar navigation */
-.sidebar {
-  width: var(--sidebar-width);
-  flex-shrink: 0;
-  background: var(--color-primary-dark);
+/* ---------- Header and screens ---------- */
+.app-header {
+  background: var(--primary);
   color: #ffffff;
-  padding: var(--spacing);
-  position: sticky;
-  top: 0;
-  height: 100vh;
+  padding: 1rem;
+  padding-top: calc(1rem + env(safe-area-inset-top, 0px));
 }
 
-.logo {
-  margin: 0 0 var(--spacing);
-  font-size: 1.4rem;
+.app-header h1 {
+  margin: 0;
+  font-size: 1.3rem;
 }
 
-.sidebar nav ul {
+.app-main {
+  padding: 1rem;
+}
+
+/* Only the active screen is visible. */
+.view {
+  display: none;
+}
+
+.view.active {
+  display: block;
+}
+
+.view h2 {
+  margin: 0 0 0.5rem;
+}
+
+.view p {
+  color: var(--muted);
+}
+
+/* ---------- Bottom menu ---------- */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  display: flex;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+}
+
+.nav-btn {
+  flex: 1;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font-size: 0.72rem;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.nav-btn.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+
+/* ---------- Forms ---------- */
+.card-form {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+
+.card-form label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 0.6rem 0 0.25rem;
+}
+
+.card-form input,
+.card-form select,
+.toolbar input,
+.toolbar select {
+  width: 100%;
+  padding: 0.6rem;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.card-form button[type="submit"] {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 0.75rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.message {
+  min-height: 1.2em;
+  color: #15803d;
+  margin: 0.5rem 0 0;
+}
+
+/* ---------- Search and filter ---------- */
+.toolbar {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.toolbar input {
+  flex: 2;
+}
+
+.toolbar select {
+  flex: 1;
+}
+
+/* ---------- Lists ---------- */
+.item-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.sidebar nav li {
-  margin-bottom: 0.25rem;
+.item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.75rem;
+  margin-bottom: 0.5rem;
 }
 
-.sidebar nav a {
-  display: block;
-  padding: 0.6rem 0.8rem;
-  border-radius: 8px;
-  color: #e0e7ff;
-  text-decoration: none;
-}
-
-.sidebar nav a:hover,
-.sidebar nav a:focus-visible {
-  background: var(--color-primary);
-  color: #ffffff;
-  outline: none;
-}
-
-/* The current page's link is highlighted */
-.sidebar nav a.active {
-  background: var(--color-primary);
-  color: #ffffff;
-  font-weight: 600;
-}
-
-/* 4. Main content area */
-.main-content {
+.item-body {
   flex: 1;
   min-width: 0;
-  padding: var(--spacing) calc(var(--spacing) * 1.5);
 }
 
-.main-content header h1 {
-  margin: 0;
-  font-size: 1.8rem;
+.item-body strong {
+  word-break: break-word;
 }
 
-.main-content header p {
-  margin: 0.25rem 0 var(--spacing);
-  color: var(--color-muted);
+.meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.2rem;
 }
 
-/* 5. Summary cards (used on the dashboard) */
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: var(--spacing);
+.item.done strong {
+  text-decoration: line-through;
+  color: var(--muted);
 }
 
-.card {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  padding: var(--spacing);
+.item.overdue {
+  border-left: 4px solid #dc2626;
 }
 
-.card h3 {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 500;
-  color: var(--color-muted);
+.item-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 }
 
-.card p {
-  margin: 0.5rem 0 0;
-  font-size: 2rem;
-  font-weight: 700;
-}
-
-/* 6. Message shown on pages that are not built yet */
-.placeholder {
-  background: var(--color-surface);
-  border: 2px dashed var(--color-border);
-  border-radius: var(--radius);
-  padding: calc(var(--spacing) * 2);
-  text-align: center;
-  color: var(--color-muted);
-}
-
-/* 7. Small screens: sidebar moves above the content */
-@media (max-width: 768px) {
-  body {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    width: 100%;
-    height: auto;
-    position: static;
-  }
-
-  .sidebar nav ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem;
-  }
-
-  .sidebar nav li {
-    margin: 0;
-  }
-
-  .sidebar nav a {
-    padding: 0.5rem 0.7rem;
-    font-size: 0.9rem;
-  }
-
-  .main-content {
-    padding: var(--spacing);
-  }
-}
-/* Log out button at the bottom of the sidebar */
-#logout-button {
-  margin-top: 1.5rem;
-  width: 100%;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  border-radius: 8px;
-  background: transparent;
-  color: #ffffff;
-  font-size: 1rem;
+.small-btn {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 0.8rem;
   cursor: pointer;
 }
 
-#logout-button:hover,
-#logout-button:focus-visible {
-  background: var(--color-primary);
-  outline: none;
+.small-btn.danger {
+  color: #b91c1c;
+  border-color: #fecaca;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.empty {
+  list-style: none;
+  text-align: center;
+  color: var(--muted);
+  padding: 1rem;
+}
+
+/* ---------- Larger screens ---------- */
+@media (min-width: 768px) {
+  .app-main {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .bottom-nav {
+    left: 50%;
+    right: auto;
+    width: 720px;
+    max-width: 100%;
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- Progress ---------- */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.6rem 0.25rem;
+  text-align: center;
+}
+
+.stat span {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.stat small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.card-form h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.bar {
+  height: 10px;
+  background: var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0.6rem 0 0.4rem;
+}
+
+.bar-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--primary);
+  transition: width 0.3s ease;
+}
+
+.item .bar {
+  margin: 0.3rem 0 0;
 }
